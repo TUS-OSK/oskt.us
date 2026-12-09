@@ -16,7 +16,7 @@ export default function SiteFooter() {
         <Brand>
           <Logo />
           <Name>東京理科大学 応用数学研究部</Name>
-          <Desc>数学・プログラミング・データサイエンス・統計・AI に取り組む部活(サークル)です。1959年創部。</Desc>
+          <Desc>数学・プログラミング・データサイエンス・統計・AI に取り組む部活(サークル)です。1958年創部。</Desc>
         </Brand>
         <Col aria-label="フッターのページ一覧">
           <ColTitle>ページ</ColTitle>

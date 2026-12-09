@@ -10,7 +10,7 @@ const DATA = {
   alternateName: ['応数研', 'OSK', '東京理科大学 応用数学研究部'],
   url: 'https://oskt.us',
   logo: 'https://oskt.us/images/og.jpg',
-  foundingDate: '1959',
+  foundingDate: '1958',
   description:
     '東京理科大学の部活動(Ⅰ部研究会)。数学・プログラミング・データサイエンス・統計・AIを扱い、機械学習、数理統計、競技プログラミング、コンピュータサイエンス、3DCG、Web・アプリ開発の班で活動する。',
   parentOrganization: { '@type': 'CollegeOrUniversity', name: '東京理科大学', url: 'https://www.tus.ac.jp/' },
