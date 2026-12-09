@@ -74,7 +74,7 @@ export default function TeamDetail({ id }: { id: string }) {
             <BlockTitle>参加するには</BlockTitle>
             <p>
               見学は Discord サーバーに入るだけなので、いつでも気軽にどうぞ！班の勉強会は Discord
-              に記録が残るので、時間が合わなくても追いつけますよ。
+              に記録が残るので、時間が合わなくても追いつけます。
             </p>
             <ButtonRow>
               <LinkButton href="/pay">入部・見学</LinkButton>

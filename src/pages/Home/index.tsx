@@ -87,7 +87,7 @@ export default function Home({ club, flow, news }: Props) {
               いつでも気軽にどうぞ。
             </JoinTitle>
             <JoinText>
-              Discord サーバーに入るだけで見学できます。勉強会の様子を見たり、気になることを部員に聞いたりできますよ。入部するかどうかは、そのあとゆっくり決めてくださいね。
+              Discord サーバーに入るだけで見学できます。勉強会の様子を見たり、気になることを部員に聞いたりできます。入部するかどうかは、そのあとゆっくり決めてくださいね。
             </JoinText>
             <ButtonRow>
               <LinkButton href="/pay">入部・見学</LinkButton>

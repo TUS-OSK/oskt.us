@@ -16,7 +16,7 @@ export default function TeamsIndex() {
         <PageHeader
           label="Teams"
           title="班とプロジェクト"
-          lead="入部したら、気になる班に顔を出してみてくださいね。いくつ掛け持ちしても大丈夫です。班の時間に合わなくても、勉強会の記録は Discord に残るので、自分のペースで参加できますよ。"
+          lead="入部したら、気になる班に顔を出してみてくださいね。いくつ掛け持ちしても大丈夫です。班の時間に合わなくても、勉強会の記録は Discord に残るので、自分のペースで参加できます。"
         />
         <Section id="list" label="All teams" title="班の一覧">
           <TeamGrid teams={TEAMS} />
