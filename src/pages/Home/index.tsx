@@ -10,7 +10,8 @@ import { TEAMS } from 'src/data/teams'
 import { color, font, mq, size, space } from 'src/design/tokens'
 import Banner from './HeroView/Banner'
 import OrganizationJsonLd from './OrganizationJsonLd'
-import TopSlider from './TopSlider'
+import PhotoBreak from './PhotoBreak'
+import TopSlider, { UNUSED_PHOTOS as P } from './TopSlider'
 
 interface Props {
   club: ClubInfo
@@ -45,10 +46,13 @@ export default function Home({ club, flow, news }: Props) {
             </InkBox>
           </IntroGrid>
         </Intro>
+        <PhotoBreak photo={P[0]} side="right" />
 
         <Section id="facts" label="Basics" title="はじめての方へ" tone="surface">
           <FactList facts={club.facts} extra={{ 活動日: <WeekTable /> }} />
         </Section>
+
+        <PhotoBreak photo={P[1]} side="left" />
 
         <Section
           id="teams"
@@ -59,6 +63,8 @@ export default function Home({ club, flow, news }: Props) {
           <TeamGrid teams={TEAMS} />
         </Section>
 
+        <PhotoBreak photo={P[2]} side="right" />
+
         <Section id="flow" label="Every year" title="1年の流れ" narrow>
           <YearFlow items={flow} />
           <ButtonRow style={{ marginTop: 24 }}>
@@ -68,6 +74,8 @@ export default function Home({ club, flow, news }: Props) {
           </ButtonRow>
         </Section>
 
+        <PhotoBreak photo={P[3]} side="left" />
+
         <Section id="news" label="News" title="お知らせ" narrow>
           <NewsList items={latest} />
           <ButtonRow style={{ marginTop: 24 }}>
@@ -76,6 +84,11 @@ export default function Home({ club, flow, news }: Props) {
             </LinkButton>
           </ButtonRow>
         </Section>
+
+        <PhotoBreak photo={P[4]} side="right" />
+        {P.slice(5).map((p, i) => (
+          <PhotoBreak key={p.src} photo={p} side={i % 2 ? 'right' : 'left'} />
+        ))}
 
         <Join aria-labelledby="join-title">
           <Container narrow>

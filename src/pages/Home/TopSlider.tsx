@@ -1,6 +1,6 @@
 import styled from '@emotion/styled'
 import { useEffect, useState } from 'react'
-import { photosOf } from 'src/data/photos'
+import { PHOTOS, photosOf } from 'src/data/photos'
 import { teamPath, TEAMS as ALL_TEAMS } from 'src/data/teams'
 import { color, ease, mq, size, width } from 'src/design/tokens'
 import { withBasePath } from 'src/utils/basePath'
@@ -39,6 +39,9 @@ const SLIDES: SlideData[] = [
     }
   }),
 ]
+
+/** スライドで使わなかった写真(トップの下の方に散らして置く) */
+export const UNUSED_PHOTOS = PHOTOS.filter((p) => !SLIDES.some((s) => s.photo?.src === p.src))
 
 const INTERVAL_MS = 7000
 
