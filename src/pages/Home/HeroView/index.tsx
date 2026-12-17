@@ -4,7 +4,7 @@ import { pageTo } from 'src/utils/urls'
 import styled from '@emotion/styled'
 import { useEffect, useState } from 'react'
 import { BASE_PATH } from 'src/utils/basePath'
-import { rise, slideArrow, T_AROUND, T_SLIDE } from './animations'
+import { rise, T_AROUND, T_SLIDE } from './animations'
 import Banner from './Banner'
 import GlitchWord from './GlitchWord'
 import { teamPath, TEAMS as ALL_TEAMS } from 'src/data/teams'
@@ -112,9 +112,6 @@ export default function HeroView() {
           ))}
         </Picker>
       )}
-      <Bottom>
-        <Arrow></Arrow>
-      </Bottom>
     </Container>
   )
 }
@@ -124,18 +121,17 @@ const INK_WHITE = 'rgba(255, 255, 255, 0.92)'
 const Copy = styled.div`
   position: absolute;
   z-index: 2;
-  left: 24px;
-  right: 24px;
-  /* スマホでは右下に「入部はこちらから！」が固定で出るので、その上に置く */
-  bottom: 88px;
+  left: 20px;
+  right: 20px;
+  bottom: 28px;
   color: ${INK_WHITE};
   animation: ${rise} ${T_SLIDE}s ${SWIFT} ${T_AROUND}s 1 normal both running;
 
   @media (min-width: 860px) {
-    left: max(6vw, calc(50% - 600px));
+    left: 48px;
     right: auto;
-    bottom: 16vh;
-    max-width: 560px;
+    bottom: 48px;
+    max-width: 440px;
   }
 `
 
@@ -150,7 +146,7 @@ const University = styled.p`
 const Lead = styled.p`
   margin: 0 0 12px;
   font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'YuMincho', serif;
-  font-size: clamp(26px, 3.4vw, 48px);
+  font-size: clamp(22px, 2.4vw, 32px);
   line-height: 1.5;
   letter-spacing: 0.08em;
   white-space: nowrap;
@@ -283,41 +279,10 @@ const Secondary = styled(StyledLink)`
   }
 `
 
-const Bottom = styled.div`
-  position: absolute;
-  z-index: 2;
-  left: 50%;
-  bottom: 12px;
-  transform: translateX(-50%);
-
-  @media (max-width: 859px) {
-    display: none;
-  }
-`
-
-const ARROW_SIZE = 40
-
-const Arrow = styled.div`
-  width: ${ARROW_SIZE}px;
-  height: ${ARROW_SIZE}px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  animation: ${slideArrow} ${T_SLIDE}s ${SWIFT} ${T_AROUND}s 1 normal both running;
-  &::before {
-    content: '';
-    width: ${ARROW_SIZE / Math.pow(2, 0.5)}px;
-    height: ${ARROW_SIZE / Math.pow(2, 0.5)}px;
-    border-right: solid 1px rgba(255, 255, 255, 0.5);
-    border-bottom: solid 1px rgba(255, 255, 255, 0.5);
-    transform: rotate(45deg);
-  }
-`
-
+// トップのスライドの1枚目として、枠いっぱいに広がる
 const Container = styled.div`
   width: 100%;
-  height: 100svh;
-  min-height: 600px;
+  height: 100%;
   overflow: hidden;
   position: relative;
   box-sizing: border-box;

@@ -6,12 +6,12 @@ import { FactList, WeekTable, NewsList, type NewsItem, TeamGrid, YearFlow } from
 import { Container, Section } from 'src/components/ui/layout'
 import LinkButton, { ButtonRow } from 'src/components/ui/LinkButton'
 import SiteShell from 'src/components/ui/SiteShell'
-import PhotoStrip from 'src/components/PhotoStrip'
 import { PHOTOS } from 'src/data/photos'
 import { TEAMS } from 'src/data/teams'
 import { color, font, mq, size, space } from 'src/design/tokens'
 import HeroView from './HeroView'
 import OrganizationJsonLd from './OrganizationJsonLd'
+import TopSlider from './TopSlider'
 
 interface Props {
   club: ClubInfo
@@ -25,9 +25,8 @@ export default function Home({ club, flow, news }: Props) {
     <>
       <PageHead />
       <OrganizationJsonLd />
-      <SiteShell overlayHeader>
-        <HeroView />
-        <PhotoStrip photos={PHOTOS} label="活動の様子" flow />
+      <SiteShell>
+        <TopSlider first={<HeroView />} photos={PHOTOS} />
 
         <Intro aria-labelledby="intro-title">
           <Container>

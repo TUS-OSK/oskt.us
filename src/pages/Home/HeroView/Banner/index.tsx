@@ -84,10 +84,10 @@ const Ink = styled.img`
   z-index: 1;
   display: block;
   aspect-ratio: 1214 / 1843;
-  top: 92px;
+  top: 16px;
   left: 50%;
   transform: translateX(-50%);
-  height: min(calc(100svh - 340px), 132vw);
+  height: 48%;
   transition: opacity 1.2s ease;
   &[data-ready='true'] {
     opacity: 0;
@@ -96,9 +96,8 @@ const Ink = styled.img`
   @media (min-width: 860px) {
     top: 50%;
     left: auto;
-    right: max(3vw, calc(50% - 600px));
+    right: 3%;
     transform: translateY(-50%);
-    /* 75vw: 画面が狭いときに左のコピーと重ならないようにする */
-    height: min(94vh, 1120px, 75vw);
+    height: 80%;
   }
 `
