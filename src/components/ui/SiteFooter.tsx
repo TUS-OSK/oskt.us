@@ -1,6 +1,7 @@
 import styled from '@emotion/styled'
 import contact from 'src/data/contact'
 import Logo from 'src/components/Logo'
+import MailAddress from './MailAddress'
 import { color, font, mq, size, space, width } from 'src/design/tokens'
 import { StyledLink } from 'src/utils/next/elements'
 import { FOOTER_EXTRA_ITEMS, JOIN_ITEM, NAV_ITEMS } from './nav'
@@ -48,7 +49,7 @@ export default function SiteFooter() {
               </a>
             </li>
             <li>
-              <a href={`mailto:${contact.mail}`}>{contact.mail}</a>
+              <MailAddress />
             </li>
           </List>
         </Col>
