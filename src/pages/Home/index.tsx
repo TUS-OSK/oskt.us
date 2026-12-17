@@ -6,10 +6,9 @@ import { FactList, WeekTable, NewsList, type NewsItem, TeamGrid, YearFlow } from
 import { Container, Section } from 'src/components/ui/layout'
 import LinkButton, { ButtonRow } from 'src/components/ui/LinkButton'
 import SiteShell from 'src/components/ui/SiteShell'
-import { PHOTOS } from 'src/data/photos'
 import { TEAMS } from 'src/data/teams'
 import { color, font, mq, size, space } from 'src/design/tokens'
-import HeroView from './HeroView'
+import Banner from './HeroView/Banner'
 import OrganizationJsonLd from './OrganizationJsonLd'
 import TopSlider from './TopSlider'
 
@@ -26,21 +25,25 @@ export default function Home({ club, flow, news }: Props) {
       <PageHead />
       <OrganizationJsonLd />
       <SiteShell>
-        <TopSlider first={<HeroView />} photos={PHOTOS} />
+        <TopSlider />
 
         <Intro aria-labelledby="intro-title">
-          <Container>
-            <IntroTitle id="intro-title">
-数学とプログラミングの部活です
-            </IntroTitle>
-            <IntroText>{club.caption}</IntroText>
-            <ButtonRow>
-              <LinkButton href="/about">応数研とは</LinkButton>
-              <LinkButton href="/teams" variant="secondary">
-                班とプロジェクト
-              </LinkButton>
-            </ButtonRow>
-          </Container>
+          <IntroGrid>
+            <div>
+              <IntroTitle id="intro-title">数学とプログラミングの部活です</IntroTitle>
+              <IntroText>{club.caption}</IntroText>
+              <ButtonRow>
+                <LinkButton href="/about">応数研とは</LinkButton>
+                <LinkButton href="/teams" variant="secondary">
+                  班とプロジェクト
+                </LinkButton>
+              </ButtonRow>
+            </div>
+            {/* 書の「応用数学研究部」は、紹介文の横にそっと置く */}
+            <InkBox>
+              <Banner layer="ink" mode="seigaiha" />
+            </InkBox>
+          </IntroGrid>
         </Intro>
 
         <Section id="facts" label="Basics" title="はじめての方へ" tone="surface">
@@ -76,11 +79,10 @@ export default function Home({ club, flow, news }: Props) {
 
         <Join aria-labelledby="join-title">
           <Container narrow>
-            <JoinTitle id="join-title">
-見学はいつでもどうぞ
-            </JoinTitle>
+            <JoinTitle id="join-title">見学はいつでもどうぞ</JoinTitle>
             <JoinText>
-              Discord サーバーに入るだけで見学できます。勉強会の様子を見たり、気になることを部員に聞いたりできます。入部するかどうかは、そのあとゆっくり決めてくださいね。
+              Discord
+              サーバーに入るだけで見学できます。勉強会の様子を見たり、気になることを部員に聞いたりできます。入部するかどうかは、そのあとゆっくり決めてくださいね。
             </JoinText>
             <ButtonRow>
               <LinkButton href="/pay">入部・見学</LinkButton>
@@ -102,11 +104,40 @@ const Intro = styled.section`
   }
 `
 
+const IntroGrid = styled(Container)`
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 260px;
+  align-items: center;
+  gap: ${space.lg};
+  ${mq.sp} {
+    grid-template-columns: 1fr;
+    gap: ${space.md};
+  }
+`
+
+const InkBox = styled.div`
+  position: relative;
+  height: 400px;
+  /* スマホでは見出しの右上に小さく添える */
+  ${mq.sp} {
+    position: absolute;
+    top: -8px;
+    right: 12px;
+    width: 96px;
+    height: 140px;
+  }
+`
+
 const IntroTitle = styled.h2`
   margin: 0 0 ${space.md};
   font-family: ${font.serif};
   font-weight: 600;
-  font-size: ${size.xxl};
+  font-size: ${size.xl};
+  ${mq.sp} {
+    padding-right: 100px;
+    min-height: 140px;
+  }
   line-height: 1.4;
 `
 

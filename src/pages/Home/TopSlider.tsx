@@ -1,39 +1,57 @@
 import styled from '@emotion/styled'
-import { ReactNode, useEffect, useState } from 'react'
-import { type Photo } from 'src/data/photos'
-import { TEAMS, teamPath } from 'src/data/teams'
+import { useEffect, useState } from 'react'
+import { photosOf } from 'src/data/photos'
+import { teamPath, TEAMS as ALL_TEAMS } from 'src/data/teams'
 import { color, ease, mq, size, width } from 'src/design/tokens'
 import { withBasePath } from 'src/utils/basePath'
 import { StyledLink } from 'src/utils/next/elements'
+import { pageTo } from 'src/utils/urls'
+import Banner from './HeroView/Banner'
+import { type BackgroundMode, INTRO, TEAMS } from './HeroView/teams'
 
-interface Props {
-  /** 1枚目(墨のアニメーションと班の言葉) */
-  first: ReactNode
-  photos: Photo[]
+// トップのスライド。1枚目は部全体、2枚目からは班ごとの「表紙」(班の名前・短い言葉・問いかけ・写真)。
+// 背景には、いま見せている班の応用数学のモチーフ(勾配降下法・ラングトンのアリ…)を描く。
+// マウスを乗せる・フォーカスすると止まり、動きを減らす設定の人には自動で送らない
+
+interface SlideData {
+  name: string
+  phrase: string
+  question: string
+  mode: BackgroundMode
+  href: string
+  more: string
+  photo?: { src: string; alt: string }
 }
 
-// 1枚目はアニメーションが一巡するくらい長めに見せ、写真は短めに送る
-const FIRST_MS = 20000
-const PHOTO_MS = 6000
+const SLIDES: SlideData[] = [
+  { ...INTRO, mode: 'seigaiha', href: pageTo('about'), more: '応数研について' },
+  ...TEAMS.map((t, i) => {
+    const team = ALL_TEAMS[i]
+    const photo = photosOf(team.id)[0]
+    return {
+      name: t.name,
+      phrase: t.phrase,
+      question: t.question,
+      mode: t.mode,
+      href: teamPath(team),
+      more: `${t.name}について`,
+      ...(photo ? { photo: { src: photo.src, alt: photo.alt } } : {}),
+    }
+  }),
+]
 
-const teamOf = (id: string) => TEAMS.find((t) => t.id === id)
+const INTERVAL_MS = 7000
 
-// トップのスライド。墨のアニメーションも活動写真と同じ「1枚」として扱う。
-// 全部のスライドを重ねておき、表示中のものだけ見せる(アニメーションを毎回作り直さないため)。
-// マウスを乗せる・フォーカスすると止まり、動きを減らす設定の人には自動で送らない
-export default function TopSlider({ first, photos }: Props) {
-  const count = photos.length + 1
+export default function TopSlider() {
+  const count = SLIDES.length
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
 
   useEffect(() => {
     if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const id = window.setTimeout(
-      () => {
-        if (!document.hidden) setIndex((i) => (i + 1) % count)
-      },
-      index === 0 ? FIRST_MS : PHOTO_MS,
-    )
+    const id = window.setTimeout(() => {
+      if (!document.hidden) setIndex((i) => (i + 1) % count)
+    }, INTERVAL_MS)
     return () => window.clearTimeout(id)
   }, [index, paused, count])
 
@@ -41,28 +59,33 @@ export default function TopSlider({ first, photos }: Props) {
 
   return (
     <Wrap>
+      <VisuallyHidden as="h1">東京理科大学 応用数学研究部</VisuallyHidden>
       <Frame
         aria-roledescription="スライド"
-        aria-label="応用数学研究部の紹介と活動の様子"
+        aria-label="部と班の紹介"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
         onFocus={() => setPaused(true)}
         onBlur={() => setPaused(false)}
       >
-        <Slide data-active={index === 0} aria-hidden={index !== 0}>
-          {first}
-        </Slide>
-        {photos.map((p, i) => {
-          const team = teamOf(p.team)
-          const active = index === i + 1
+        <Banner layer="background" mode={SLIDES[index].mode} />
+        {SLIDES.map((s, i) => {
+          const active = i === index
           return (
-            <Slide key={p.src} data-active={active} aria-hidden={!active}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={withBasePath(p.src)} alt={p.alt} loading="lazy" decoding="async" />
-              {team && (
-                <Caption href={teamPath(team)} tabIndex={active ? undefined : -1}>
-                  {team.name} →
-                </Caption>
+            <Slide key={s.name} data-active={active} aria-hidden={!active}>
+              <Copy>
+                <Name>{s.name}</Name>
+                <Phrase>{s.phrase}</Phrase>
+                <Question>{s.question}</Question>
+                <More href={s.href} tabIndex={active ? undefined : -1}>
+                  {s.more}詳しくみる
+                </More>
+              </Copy>
+              {s.photo && (
+                <PhotoBox>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={withBasePath(s.photo.src)} alt={s.photo.alt} loading="lazy" decoding="async" />
+                </PhotoBox>
               )}
             </Slide>
           )
@@ -75,19 +98,15 @@ export default function TopSlider({ first, photos }: Props) {
         </Nav>
       </Frame>
       <Dots>
-        {Array.from({ length: count }, (_, i) => (
-          <Dot
-            key={i}
-            type="button"
-            aria-label={`${i + 1}枚目`}
-            aria-current={i === index}
-            onClick={() => go(i)}
-          />
+        {SLIDES.map((s, i) => (
+          <Dot key={s.name} type="button" aria-label={s.name} aria-current={i === index} onClick={() => go(i)} />
         ))}
       </Dots>
     </Wrap>
   )
 }
+
+const WHITE = 'rgba(255, 255, 255, 0.92)'
 
 const Wrap = styled.div`
   box-sizing: border-box;
@@ -101,7 +120,7 @@ const Wrap = styled.div`
 
 const Frame = styled.div`
   position: relative;
-  height: clamp(440px, 52vw, 600px);
+  height: clamp(420px, 46vw, 540px);
   overflow: hidden;
   background: #0d0d12;
   ${mq.sp} {
@@ -111,7 +130,13 @@ const Frame = styled.div`
 
 const Slide = styled.div`
   position: absolute;
+  z-index: 2;
   inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 40px;
+  padding: 0 72px;
   opacity: 0;
   visibility: hidden;
   transition:
@@ -122,24 +147,69 @@ const Slide = styled.div`
     visibility: visible;
     transition: opacity 0.6s ${ease};
   }
-  & > img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
+  ${mq.sp} {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto;
+    align-items: end;
+    gap: 20px;
+    padding: 20px 20px 28px;
   }
 `
 
-const Caption = styled(StyledLink)`
-  position: absolute;
-  left: 16px;
-  bottom: 16px;
-  padding: 6px 12px;
+const Copy = styled.div`
+  color: ${WHITE};
+  ${mq.sp} {
+    order: 2;
+  }
+`
+
+const Name = styled.p`
+  margin: 0 0 8px;
   font-size: ${size.sm};
-  color: ${color.ink};
-  background: rgba(13, 13, 18, 0.75);
+  color: ${color.accent};
+`
+
+const Phrase = styled.p`
+  margin: 0 0 12px;
+  font-size: clamp(24px, 2.6vw, 34px);
+  font-weight: 600;
+  line-height: 1.4;
+`
+
+const Question = styled.p`
+  margin: 0 0 24px;
+  font-size: 15px;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.78);
+  ${mq.sp} {
+    font-size: 14px;
+    margin-bottom: 16px;
+  }
+`
+
+const More = styled(StyledLink)`
+  display: inline-block;
+  padding: 10px 24px;
+  font-size: 14px;
+  color: #0d0d12;
+  background: ${WHITE};
   &:hover {
-    color: ${color.accent};
+    background: ${color.accent};
+  }
+`
+
+const PhotoBox = styled.div`
+  height: 72%;
+  ${mq.sp} {
+    order: 1;
+    height: 100%;
+    min-height: 0;
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 `
 
@@ -165,6 +235,9 @@ const Nav = styled.button`
   &:hover {
     background: rgba(13, 13, 18, 0.7);
   }
+  ${mq.sp} {
+    top: 30%;
+  }
 `
 
 const Dots = styled.div`
@@ -185,4 +258,13 @@ const Dot = styled.button`
   &[aria-current='true'] {
     background: ${color.ink};
   }
+`
+
+const VisuallyHidden = styled.span`
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 `
