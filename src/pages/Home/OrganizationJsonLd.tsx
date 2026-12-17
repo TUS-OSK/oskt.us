@@ -32,7 +32,7 @@ const DATA = {
     'Blender',
     'Webアプリ開発',
   ],
-  // email は載せない(検索エンジン向けの情報からアドレスを拾われないように)
+  email: contact.mail,
   sameAs: [`https://x.com/${contact.twitterId}`, 'https://github.com/TUS-OSK'],
 }
 

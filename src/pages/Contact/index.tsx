@@ -5,10 +5,9 @@ import MainLayout from 'src/components/MainLayout'
 import MarkdownBody from 'src/components/MarkdownBody'
 import { PageHeader, Section } from 'src/components/ui/layout'
 import contact from 'src/data/contact'
-import MailAddress from 'src/components/ui/MailAddress'
 import { color, ease, font, mq, radius, size, space } from 'src/design/tokens'
 import { StyledLink } from 'src/utils/next/elements'
-import { externalTo, urlPageMdEdit } from 'src/utils/urls'
+import { externalTo, mailTo, urlPageMdEdit } from 'src/utils/urls'
 import { EnvelopeIcon, MarkerIcon, TwitterIcon } from './icons'
 
 interface Props {
@@ -39,7 +38,7 @@ export default function Contact({ title, body }: Props) {
               </a>
             </Card>
             <Card icon={<EnvelopeIcon />} label="メール">
-              <MailAddress />
+              <a href={mailTo(contact.mail)}>{contact.mail}</a>
             </Card>
           </Cards>
           <MarkdownBody body={body} editRequestUrl={urlPageMdEdit('contact')} />
