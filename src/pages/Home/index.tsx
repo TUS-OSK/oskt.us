@@ -3,7 +3,7 @@ import type { ClubInfo, FlowItem } from 'api/club'
 import { compareDesc } from 'date-fns'
 import { PageHead } from 'src/components/Head'
 import { FactList, WeekTable, NewsList, type NewsItem, TeamGrid, YearFlow } from 'src/components/ui/blocks'
-import { Container, Label, Section } from 'src/components/ui/layout'
+import { Container, Section } from 'src/components/ui/layout'
 import LinkButton, { ButtonRow } from 'src/components/ui/LinkButton'
 import SiteShell from 'src/components/ui/SiteShell'
 import PhotoStrip from 'src/components/PhotoStrip'
@@ -31,11 +31,8 @@ export default function Home({ club, flow, news }: Props) {
 
         <Intro aria-labelledby="intro-title">
           <Container>
-            <Label>Applied Mathematics Club, Tokyo University of Science</Label>
             <IntroTitle id="intro-title">
-              数学とコードを、
-              <br />
-              いっしょに楽しもう。
+数学とプログラミングの部活です
             </IntroTitle>
             <IntroText>{club.caption}</IntroText>
             <ButtonRow>
@@ -80,11 +77,8 @@ export default function Home({ club, flow, news }: Props) {
 
         <Join aria-labelledby="join-title">
           <Container narrow>
-            <Label>Join us</Label>
             <JoinTitle id="join-title">
-              見学は、
-              <br />
-              いつでも気軽にどうぞ。
+見学はいつでもどうぞ
             </JoinTitle>
             <JoinText>
               Discord サーバーに入るだけで見学できます。勉強会の様子を見たり、気になることを部員に聞いたりできます。入部するかどうかは、そのあとゆっくり決めてくださいね。
@@ -115,7 +109,6 @@ const IntroTitle = styled.h2`
   font-weight: 600;
   font-size: ${size.xxl};
   line-height: 1.4;
-  letter-spacing: 0.1em;
 `
 
 const IntroText = styled.p`
@@ -129,9 +122,6 @@ const Join = styled.section`
   padding: ${space.xxl} 0;
   text-align: left;
   border-top: solid 1px ${color.line};
-  background:
-    radial-gradient(ellipse 70% 100% at 50% 100%, rgba(127, 214, 255, 0.08), transparent 70%),
-    ${color.base};
 `
 
 const JoinTitle = styled.h2`
@@ -139,7 +129,6 @@ const JoinTitle = styled.h2`
   font-family: ${font.serif};
   font-weight: 600;
   font-size: ${size.xl};
-  letter-spacing: 0.08em;
 `
 
 const JoinText = styled.p`

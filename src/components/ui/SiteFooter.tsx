@@ -113,7 +113,6 @@ const Brand = styled.div`
 const Name = styled.p`
   margin: ${space.sm} 0 ${space.xs};
   font-family: ${font.serif};
-  letter-spacing: 0.1em;
 `
 
 const Desc = styled.p`
@@ -130,7 +129,6 @@ const ColTitle = styled.p`
   margin: 0 0 ${space.sm};
   font-family: ${font.label};
   font-size: ${size.xs};
-  letter-spacing: 0.16em;
   color: ${color.inkSubtle};
 `
 

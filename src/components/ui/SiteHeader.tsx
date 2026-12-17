@@ -119,7 +119,6 @@ const Brand = styled(StyledLink)`
 const BrandName = styled.span`
   font-family: ${font.serif};
   font-size: ${size.sm};
-  letter-spacing: 0.12em;
   color: ${color.inkMuted};
 
   ${mq.sp} {
@@ -186,7 +185,6 @@ const NavLink = styled(StyledLink)`
   display: inline-block;
   padding: 6px 0;
   font-size: ${size.sm};
-  letter-spacing: 0.06em;
   color: ${color.inkMuted};
   transition: color 0.2s ${ease};
 

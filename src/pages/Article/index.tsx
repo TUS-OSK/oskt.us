@@ -71,7 +71,6 @@ const Title = styled.h1`
   font-weight: 600;
   font-size: ${size.xl};
   line-height: 1.5;
-  letter-spacing: 0.05em;
 `
 
 const Body = styled.article`
