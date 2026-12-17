@@ -3,9 +3,9 @@ import styled from '@emotion/styled'
 import { useRouter } from 'next/router'
 import { ReactNode } from 'react'
 import JoinBalloon from 'src/components/JoinBalloon'
-import { color, ease, font, size } from 'src/design/tokens'
+import { color, ease, font, mq, size } from 'src/design/tokens'
 import SiteFooter from './SiteFooter'
-import SiteHeader from './SiteHeader'
+import SiteHeader, { SIDEBAR_WIDTH } from './SiteHeader'
 
 interface Props {
   children: ReactNode
@@ -23,8 +23,10 @@ export default function SiteShell({ children, overlayHeader = false }: Props) {
       <Global styles={globalStyles} />
       <SkipLink href="#main">本文へ移動</SkipLink>
       <SiteHeader overlay={overlayHeader} />
-      <Main id="main">{children}</Main>
-      <SiteFooter />
+      <Body>
+        <Main id="main">{children}</Main>
+        <SiteFooter />
+      </Body>
       {!onJoinPage && (
         <Floating>
           <JoinBalloon />
@@ -92,6 +94,13 @@ const SkipLink = styled.a`
   color: ${color.base};
   &:focus {
     top: 8px;
+  }
+`
+
+// PC では左のサイドバーの分だけ右へずらす
+const Body = styled.div`
+  ${mq.pc} {
+    margin-left: ${SIDEBAR_WIDTH}px;
   }
 `
 
