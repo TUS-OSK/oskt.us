@@ -119,9 +119,9 @@ export default function Home({ club, flow, news }: Props) {
 }
 
 const Intro = styled.section`
-  padding: ${space.lg} 0 ${space.xl};
+  padding: ${space.sm} 0 ${space.xl};
   ${mq.sp} {
-    padding: ${space.xl} 0 ${space.lg};
+    padding: ${space.md} 0 ${space.lg};
   }
 `
 
