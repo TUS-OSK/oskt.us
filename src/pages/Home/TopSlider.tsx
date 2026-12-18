@@ -123,11 +123,11 @@ const Wrap = styled.div`
 
 const Frame = styled.div`
   position: relative;
-  height: clamp(420px, 46vw, 540px);
+  height: clamp(280px, 24vw, 360px);
   overflow: hidden;
   background: #0d0d12;
   ${mq.sp} {
-    height: 560px;
+    height: 480px;
   }
 `
 

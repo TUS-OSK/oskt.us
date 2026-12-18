@@ -31,7 +31,11 @@ export default function Home({ club, flow, news }: Props) {
         <Intro aria-labelledby="intro-title">
           <IntroGrid>
             <div>
-              <IntroTitle id="intro-title">数学とプログラミングの部活です</IntroTitle>
+              <IntroTitle id="intro-title">
+                数学とコードを、
+                <br />
+                いっしょに楽しもう。
+              </IntroTitle>
               <IntroText>{club.caption}</IntroText>
               <ButtonRow>
                 <LinkButton href="/about">応数研とは</LinkButton>
@@ -92,7 +96,11 @@ export default function Home({ club, flow, news }: Props) {
 
         <Join aria-labelledby="join-title">
           <Container narrow>
-            <JoinTitle id="join-title">見学はいつでもどうぞ</JoinTitle>
+            <JoinTitle id="join-title">
+              見学は、
+              <br />
+              いつでも気軽にどうぞ。
+            </JoinTitle>
             <JoinText>
               Discord
               サーバーに入るだけで見学できます。勉強会の様子を見たり、気になることを部員に聞いたりできます。入部するかどうかは、そのあとゆっくり決めてくださいね。
@@ -111,7 +119,7 @@ export default function Home({ club, flow, news }: Props) {
 }
 
 const Intro = styled.section`
-  padding: ${space.xxl} 0 ${space.xl};
+  padding: ${space.lg} 0 ${space.xl};
   ${mq.sp} {
     padding: ${space.xl} 0 ${space.lg};
   }
@@ -131,7 +139,7 @@ const IntroGrid = styled(Container)`
 
 const InkBox = styled.div`
   position: relative;
-  height: 400px;
+  height: 300px;
   /* スマホでは見出しの右上に小さく添える */
   ${mq.sp} {
     position: absolute;
