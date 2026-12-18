@@ -37,6 +37,8 @@ interface Options {
   textures: InkTextures
   mode: BackgroundMode
   onReady: () => void
+  /** full: 字と背景 / background: 背景のモチーフだけ / ink: 字だけ(背景は透明) */
+  layer?: InkLayer
 }
 
 export interface InkRenderer {
@@ -46,6 +48,9 @@ export interface InkRenderer {
 
 const TRAIL_CYCLE = 22 // bake_bg.py の CYCLE と一致させる
 const FADE_SECONDS = 0.9
+export type InkLayer = 'full' | 'background' | 'ink'
+const LAYER_ID: Record<InkLayer, number> = { full: 0, background: 1, ink: 2 }
+
 const MODES: readonly BackgroundMode[] = ['gd', 'ant', 'ising', 'life', 'seigaiha', 'tropical']
 const shaderMode = (m: BackgroundMode) => (m === 'gd-smooth' ? 0 : MODES.indexOf(m))
 const TRAIL = 1024 // 勾配降下の軌跡を描くテクスチャの解像度(曲面1周期あたり)
@@ -60,7 +65,7 @@ uniform sampler2D uA, uB, uS, uT, uR, uLife, uAnt, uIs, uH, uGT;
 uniform vec2 uRes, uLight, uPar;
 uniform vec4 uRect;
 uniform float uTime, uDpr, uFade;
-uniform int uMode0, uMode1;
+uniform int uMode0, uMode1, uLayer;
 out vec4 o;
 
 const vec3 BG = vec3(.05, .05, .07);
@@ -201,6 +206,9 @@ vec3 backdrop(vec2 px, vec2 inkUv) {
   vec2 inkCenter = uRect.xy + .5 * uRect.zw;
   float r = length((px - inkCenter) / uRect.w);
   float nearInk = .3 + .7 * exp(-r * r * 2.);
+  // 背景だけを描くとき(uLayer == 1)は字が無いので、字の周りの明るさ・影もつけない
+  float inkOn = uLayer == 1 ? 0. : 1.;
+  nearInk = mix(.8, nearInk, inkOn);
 
   // 切り替え中は前後2つのモチーフを重ねる(uMode0 → uMode1)
   vec3 pat = vec3(0.), spark = vec3(0.);
@@ -215,12 +223,12 @@ vec3 backdrop(vec2 px, vec2 inkUv) {
 
   vec3 col = BG * mix(1., .55, smoothstep(.45, 1.05, length(p)));
   vec2 softUv = (inkUv + SOFT_PAD) / (1. + 2. * SOFT_PAD);
-  col += vec3(.05, .17, .27) * texture(uS, softUv).g * .8;
+  col += vec3(.05, .17, .27) * texture(uS, softUv).g * .8 * inkOn;
   // 光の軌跡は字から離れても見えるよう、近さによる減衰をかけずに足す
   col += pat * fog * nearInk * .55 + spark * mix(1., .35, smoothstep(.85, 2.6, t));
   // 遠い面に落ちる影。光と反対側へ大きくずれる
   vec2 castUv = (inkUv + uLight * vec2(.05, .035) + SOFT_PAD) / (1. + 2. * SOFT_PAD);
-  col *= 1. - .78 * clamp(texture(uS, castUv).r * 1.5, 0., 1.);
+  col *= 1. - .78 * clamp(texture(uS, castUv).r * 1.5, 0., 1.) * inkOn;
   return col;
 }
 
@@ -242,7 +250,9 @@ void main() {
   vec3 nf = normalize(N + vec3(cos(th), sin(th), 0.) * .55);
   float s = pow(max(dot(nf, Hv), 0.), 70.);
   ink = mix(ink, mix(vec3(.10, .72, .92), vec3(.78, 1., 1.), clamp(s * 1.5, 0., 1.)), B_.r * .95);
-  o = vec4(mix(color, ink, m), 1.);
+  if (uLayer == 1) m = 0.;
+  // 墨だけを描くとき(uLayer == 2)は背景を透明にして、ページの上に字だけを置く
+  o = uLayer == 2 ? vec4(ink * m, m) : vec4(mix(color, ink, m), 1.);
 }`
 
 const loadImage = (src: string) =>
@@ -254,9 +264,16 @@ const loadImage = (src: string) =>
   })
 
 /** WebGL2が使えない・画像が読めない場合は何もせず、呼び出し側の静止画が残る */
-export function startInkRenderer({ canvas, frame, textures, mode: initialMode, onReady }: Options): InkRenderer {
+export function startInkRenderer({
+  canvas,
+  frame,
+  textures,
+  mode: initialMode,
+  onReady,
+  layer = 'full',
+}: Options): InkRenderer {
   const noop: InkRenderer = { setMode: () => undefined, destroy: () => undefined }
-  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'low-power' })
+  const gl = canvas.getContext('webgl2', { antialias: false, alpha: layer === 'ink', powerPreference: 'low-power' })
   if (!gl) return noop
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -582,6 +599,7 @@ void main() {
     gl.uniform1i(uniform('uMode0'), shaderMode(previous))
     gl.uniform1i(uniform('uMode1'), shaderMode(current))
     gl.uniform1f(uniform('uFade'), fadeAt(now))
+    gl.uniform1i(uniform('uLayer'), LAYER_ID[layer])
     gl.drawArrays(gl.TRIANGLES, 0, 3)
   }
 
@@ -604,8 +622,10 @@ void main() {
     light.y += (light.ty - light.y) * k
     parallax.x += (parallax.tx - parallax.x) * k
     parallax.y += (parallax.ty - parallax.y) * k
-    stepSim(current, dt)
-    if (previous !== current && fadeAt(now) < 1) stepSim(previous, dt)
+    if (layer !== 'ink') {
+      stepSim(current, dt)
+      if (previous !== current && fadeAt(now) < 1) stepSim(previous, dt)
+    }
     draw(now)
     raf = requestAnimationFrame(tick)
   }

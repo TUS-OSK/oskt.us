@@ -34,7 +34,6 @@ const styles = `
   gap: 8px;
   padding: 11px 28px;
   font-size: ${size.sm};
-  letter-spacing: 0.1em;
   line-height: 1.4;
   text-decoration: none;
   border: solid 1px transparent;

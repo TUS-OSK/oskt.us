@@ -167,7 +167,6 @@ export const MarkdownBodyContainer = styled.div<{ centered: boolean }>`
     margin: 0.4em 0;
     padding: 9px 22px;
     font-size: ${size.sm};
-    letter-spacing: 0.08em;
     color: ${color.ink};
     text-decoration: none;
     border: solid 1px ${color.lineStrong};
@@ -192,7 +191,6 @@ export const MarkdownBodyContainer = styled.div<{ centered: boolean }>`
   h6 {
     font-family: ${font.serif};
     font-weight: 600;
-    letter-spacing: 0.05em;
     line-height: 1.5;
   }
 

@@ -1,6 +1,5 @@
 import styled from '@emotion/styled'
 import { format } from 'date-fns'
-import Motif, { type MotifType } from 'src/components/Motif'
 import { ReactNode } from 'react'
 import { type Team, TEAMS, WEEKDAYS, scheduleText, teamPath } from 'src/data/teams'
 import { color, ease, font, mq, radius, size, space } from 'src/design/tokens'
@@ -152,7 +151,6 @@ const Slot = styled(StyledLink)`
     font-family: ${font.label};
     font-size: ${size.sm};
     color: ${color.accent};
-    letter-spacing: 0.04em;
   }
   span {
     font-size: ${size.xs};
@@ -188,7 +186,6 @@ const FactRow = styled.div`
   dt {
     font-family: ${font.serif};
     font-weight: 600;
-    letter-spacing: 0.06em;
   }
   dd {
     margin: 0;
@@ -209,24 +206,12 @@ const FactRow = styled.div`
 
 // ───────── 班カード ─────────
 
-const MOTIF_OF: Record<string, MotifType> = {
-  ml: 'ml',
-  kyopro: 'cp',
-  stat: 'stat',
-  cs: 'cs',
-  cg: 'cg',
-  web: 'web',
-}
-
 export function TeamGrid({ teams }: { teams: Team[] }) {
   return (
     <Teams>
       {teams.map((team) => (
         <li key={team.id}>
           <TeamCard href={teamPath(team)}>
-            <TeamArt aria-hidden="true">
-              <Motif type={MOTIF_OF[team.id] ?? 'cs'} />
-            </TeamArt>
             <TeamBody>
               <TeamName>{team.name}</TeamName>
               <TeamTagline>{team.tagline}</TeamTagline>
@@ -264,20 +249,11 @@ const TeamCard = styled(StyledLink)`
   border: solid 1px ${color.line};
   border-radius: ${radius};
   overflow: hidden;
-  transition:
-    border-color 0.25s ${ease},
-    transform 0.25s ${ease};
+  transition: border-color 0.2s ${ease};
 
   &:hover {
-    border-color: ${color.accentLine};
-    transform: translateY(-2px);
+    border-color: ${color.lineStrong};
   }
-`
-
-const TeamArt = styled.div`
-  position: relative;
-  height: 140px;
-  border-bottom: solid 1px ${color.line};
 `
 
 const TeamBody = styled.div`
@@ -292,7 +268,6 @@ const TeamName = styled.h3`
   font-family: ${font.serif};
   font-weight: 600;
   font-size: ${size.lg};
-  letter-spacing: 0.06em;
 `
 
 const TeamTagline = styled.p`
@@ -305,7 +280,6 @@ const TeamTagline = styled.p`
 const TeamSchedule = styled.p`
   margin: auto 0 0;
   font-size: ${size.xs};
-  letter-spacing: 0.04em;
   color: ${color.accent};
 `
 

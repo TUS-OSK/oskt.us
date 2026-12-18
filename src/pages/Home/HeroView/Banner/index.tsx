@@ -2,18 +2,20 @@ import styled from '@emotion/styled'
 import { useEffect, useRef, useState } from 'react'
 import { withBasePath } from 'src/utils/basePath'
 import type { BackgroundMode } from '../teams'
-import { type InkRenderer, startInkRenderer } from './inkRenderer'
+import { type InkLayer, type InkRenderer, startInkRenderer } from './inkRenderer'
 
 const STATIC_INK = '/images/hero/ink_static.webp'
 
 interface Props {
   mode: BackgroundMode
   onReady?: () => void
+  /** background: トップのスライドの背景(字は出さない) / ink: 紹介文の横に置く字だけ */
+  layer: Exclude<InkLayer, 'full'>
 }
 
 // 静止画を先に出し、WebGLの準備ができたら立体描画へ切り替える。
 // WebGL2が使えない環境では静止画のまま表示される
-export default function TopBanner({ mode, onReady }: Props) {
+export default function TopBanner({ mode, onReady, layer }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const frameRef = useRef<HTMLImageElement>(null)
   const rendererRef = useRef<InkRenderer | null>(null)
@@ -29,6 +31,7 @@ export default function TopBanner({ mode, onReady }: Props) {
       canvas,
       frame,
       mode: modeRef.current,
+      layer,
       textures: {
         inkA: withBasePath('/images/hero/ink_a.webp'),
         inkB: withBasePath('/images/hero/ink_b.webp'),
@@ -43,6 +46,7 @@ export default function TopBanner({ mode, onReady }: Props) {
     })
     rendererRef.current = renderer
     return () => renderer.destroy()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {
@@ -53,9 +57,12 @@ export default function TopBanner({ mode, onReady }: Props) {
   return (
     <>
       <Canvas ref={canvasRef} data-ready={ready} aria-hidden="true" />
-      <Title>
+      {layer === 'ink' ? (
         <Ink ref={frameRef} src={withBasePath(STATIC_INK)} alt="応用数学研究部" data-ready={ready} />
-      </Title>
+      ) : (
+        // 背景だけのときも、描画側が大きさの基準にするので見えない枠を置く
+        <Frame ref={frameRef} src={withBasePath(STATIC_INK)} alt="" aria-hidden="true" />
+      )}
     </>
   )
 }
@@ -73,32 +80,23 @@ const Canvas = styled.canvas`
   }
 `
 
-const Title = styled.h1`
-  margin: 0;
-  font-size: inherit;
-`
-
-// 描画側はこの要素の矩形に墨を合わせるので、位置と大きさはCSSだけで調整できる
+// 描画側はこの要素の矩形に墨を合わせるので、位置と大きさはCSSだけで調整できる。
+// 置き場所(親)いっぱいの高さで、真ん中に置く
 const Ink = styled.img`
   position: absolute;
   z-index: 1;
   display: block;
   aspect-ratio: 1214 / 1843;
-  top: 92px;
+  top: 0;
   left: 50%;
   transform: translateX(-50%);
-  height: min(calc(100svh - 340px), 132vw);
+  height: 100%;
   transition: opacity 1.2s ease;
   &[data-ready='true'] {
     opacity: 0;
   }
+`
 
-  @media (min-width: 860px) {
-    top: 50%;
-    left: auto;
-    right: max(3vw, calc(50% - 600px));
-    transform: translateY(-50%);
-    /* 75vw: 画面が狭いときに左のコピーと重ならないようにする */
-    height: min(94vh, 1120px, 75vw);
-  }
+const Frame = styled(Ink)`
+  visibility: hidden;
 `

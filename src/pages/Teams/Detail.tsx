@@ -1,5 +1,4 @@
 import styled from '@emotion/styled'
-import Motif, { type MotifType } from 'src/components/Motif'
 import { PageHead } from 'src/components/Head'
 import MainLayout from 'src/components/MainLayout'
 import { Container, Label } from 'src/components/ui/layout'
@@ -9,8 +8,6 @@ import { photosOf } from 'src/data/photos'
 import { TEAMS, scheduleText, teamPath } from 'src/data/teams'
 import { color, font, mq, radius, size, space } from 'src/design/tokens'
 import { StyledLink } from 'src/utils/next/elements'
-
-const MOTIF_OF: Record<string, MotifType> = { ml: 'ml', kyopro: 'cp', stat: 'stat', cs: 'cs', cg: 'cg', web: 'web' }
 
 export default function TeamDetail({ id }: { id: string }) {
   const index = TEAMS.findIndex((t) => t.id === id)
@@ -22,9 +19,6 @@ export default function TeamDetail({ id }: { id: string }) {
       <PageHead title={team.name} description={`東京理科大学 応用数学研究部の${team.name}。${team.tagline}`} />
       <MainLayout>
         <Hero>
-          <Art aria-hidden="true">
-            <Motif type={MOTIF_OF[team.id] ?? 'cs'} />
-          </Art>
           <Container narrow>
             <Crumb>
               <StyledLink href="/teams">班とプロジェクト</StyledLink>
@@ -32,7 +26,7 @@ export default function TeamDetail({ id }: { id: string }) {
             <Title>{team.name}</Title>
             <Tagline>{team.tagline}</Tagline>
             <When>
-              <Label as="span">When</Label>
+              <Label as="span">活動日</Label>
               <span>{scheduleText(team) ?? 'プロジェクト型で活動しています。日時は集まったメンバーで決めます'}</span>
             </When>
           </Container>
@@ -86,7 +80,7 @@ export default function TeamDetail({ id }: { id: string }) {
         </Container>
         <Container>
           <Others aria-label="ほかの班">
-            <Label>Other teams</Label>
+            <Label>ほかの班</Label>
             <OtherList>
               {others.map((t) => (
                 <li key={t.id}>
@@ -112,15 +106,6 @@ const Hero = styled.div`
   }
 `
 
-// 班のモチーフを見出しの奥に薄く敷く
-const Art = styled.div`
-  position: absolute;
-  inset: 0;
-  opacity: 0.45;
-  mask-image: linear-gradient(to right, transparent 0%, #000 70%);
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 70%);
-`
-
 const Crumb = styled.p`
   position: relative;
   margin: 0 0 ${space.sm};
@@ -142,7 +127,6 @@ const Title = styled.h1`
   font-family: ${font.serif};
   font-weight: 600;
   font-size: ${size.xxl};
-  letter-spacing: 0.08em;
   line-height: 1.3;
 `
 
@@ -184,7 +168,6 @@ const BlockTitle = styled.h2`
   font-family: ${font.serif};
   font-weight: 600;
   font-size: ${size.lg};
-  letter-spacing: 0.06em;
 `
 
 const List = styled.ul`

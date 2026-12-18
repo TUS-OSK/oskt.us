@@ -27,13 +27,12 @@ export const color = {
 } as const
 
 export const font = {
-  /** 見出し。トップのコピーと同じ明朝 */
-  serif: "'Hiragino Mincho ProN', 'Yu Mincho', YuMincho, 'Noto Serif JP', serif",
-  /** 本文 */
-  sans:
-    "'quasimoda', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', '游ゴシック体', 'Yu Gothic', YuGothic, 'Noto Sans JP', Meiryo, sans-serif",
-  /** 英字のラベル・日付・数字 */
-  label: "'novecentosans', 'quasimoda', sans-serif",
+  /** 見出し。2026-12: 明朝や飾りの英字書体は「凝りすぎ・AI っぽい」との声でやめ、本文と同じゴシックに */
+  serif: "'Hiragino Kaku Gothic ProN', 'Hiragino Sans', '游ゴシック体', 'Yu Gothic', YuGothic, Meiryo, sans-serif",
+  /** 本文。端末に入っている書体だけを使う(Web フォントは読み込まない) */
+  sans: "'Hiragino Kaku Gothic ProN', 'Hiragino Sans', '游ゴシック体', 'Yu Gothic', YuGothic, Meiryo, sans-serif",
+  /** 日付・数字 */
+  label: "'Hiragino Kaku Gothic ProN', 'Hiragino Sans', '游ゴシック体', 'Yu Gothic', YuGothic, Meiryo, sans-serif",
 } as const
 
 /** 文字サイズは6段階だけ使う */

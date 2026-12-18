@@ -177,7 +177,6 @@ const Caption = styled.span`
   gap: 6px;
   padding: 18px 10px 6px;
   font-size: ${size.xs};
-  letter-spacing: 0.06em;
   color: ${color.ink};
   background: linear-gradient(to top, rgba(13, 13, 18, 0.85), transparent);
 

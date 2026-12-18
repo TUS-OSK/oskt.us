@@ -2,14 +2,18 @@ import styled from '@emotion/styled'
 import { useRouter } from 'next/router'
 import { useEffect, useState } from 'react'
 import Logo from 'src/components/Logo'
-import { color, ease, font, mq, size, space, width } from 'src/design/tokens'
+import { withBasePath } from 'src/utils/basePath'
+import { color, ease, mq, size, space, width } from 'src/design/tokens'
 import { StyledLink } from 'src/utils/next/elements'
 import { NAV_ITEMS } from './nav'
 
 interface Props {
-  /** トップのヒーローの上に重ねる(背景を透明にし、スクロールで地を付ける) */
+  /** 以前のトップ用(ヒーローに重ねる)。いまは使っていない */
   overlay?: boolean
 }
+
+/** PC の左サイドバーの幅。SiteShell が本文をこの分だけ右へずらす */
+export const SIDEBAR_WIDTH = 200
 
 export default function SiteHeader({ overlay = false }: Props) {
   const { asPath } = useRouter()
@@ -31,15 +35,14 @@ export default function SiteHeader({ overlay = false }: Props) {
     <Bar data-overlay={overlay} data-solid={!overlay || scrolled || open}>
       <Inner>
         <Brand href="/" aria-label="応用数学研究部 トップページ">
-          <Logo />
-          <BrandName>応用数学研究部</BrandName>
+          {/* PC のサイドバーでは書の題字(白一色の静止画)、狭い画面のバーでは osk のロゴ */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <Calligraphy src={withBasePath('/images/hero/ink_static.webp')} alt="" width={1214} height={1843} />
+          <SmallLogo>
+            <Logo />
+          </SmallLogo>
         </Brand>
-        <MenuButton
-          type="button"
-          aria-expanded={open}
-          aria-controls="site-nav"
-          onClick={() => setOpen((v) => !v)}
-        >
+        <MenuButton type="button" aria-expanded={open} aria-controls="site-nav" onClick={() => setOpen((v) => !v)}>
           <span aria-hidden="true" />
           <Hidden>{open ? 'メニューを閉じる' : 'メニューを開く'}</Hidden>
         </MenuButton>
@@ -64,6 +67,8 @@ export default function SiteHeader({ overlay = false }: Props) {
 
 const HEADER_HEIGHT = 64
 
+// PC: 画面の左に固定したサイドバー(題字とページの一覧を縦に並べる)
+// 狭い画面: 上に固定したバー(ロゴとメニューのボタン)
 const Bar = styled.header`
   position: sticky;
   top: 0;
@@ -84,11 +89,21 @@ const Bar = styled.header`
     background-color: ${color.base};
     border-bottom-color: ${color.line};
   }
-  /* backdrop-filter は fixed な子(スマホのメニュー)の基準をヘッダーに変えてしまうので、PC だけ */
+  /* PC はサイドバー(上の指定より後に書いて上書きする) */
   ${mq.pc} {
+    &,
     &[data-solid='true'] {
-      background-color: rgba(13, 13, 18, 0.78);
-      backdrop-filter: blur(12px);
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: ${SIDEBAR_WIDTH}px;
+      height: auto;
+      background-color: ${color.base};
+      backdrop-filter: none;
+      border-bottom: none;
+      border-right: solid 1px ${color.line};
+      overflow-y: auto;
     }
   }
 `
@@ -102,6 +117,13 @@ const Inner = styled.div`
   display: flex;
   align-items: center;
   gap: ${space.md};
+
+  ${mq.pc} {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: ${space.lg};
+    padding: ${space.lg} ${space.md};
+  }
 `
 
 const Brand = styled(StyledLink)`
@@ -116,13 +138,21 @@ const Brand = styled(StyledLink)`
   }
 `
 
-const BrandName = styled.span`
-  font-family: ${font.serif};
-  font-size: ${size.sm};
-  letter-spacing: 0.12em;
-  color: ${color.inkMuted};
+// 立体に描いた題字の静止画を、形だけ残して白一色にする
+const Calligraphy = styled.img`
+  display: none;
+  ${mq.pc} {
+    display: block;
+    width: auto;
+    height: 240px;
+    filter: brightness(0) invert(1);
+    opacity: 0.92;
+  }
+`
 
-  ${mq.sp} {
+const SmallLogo = styled.span`
+  display: inline-flex;
+  ${mq.pc} {
     display: none;
   }
 `
@@ -132,6 +162,10 @@ const Nav = styled.nav`
   display: flex;
   align-items: center;
   gap: ${space.md};
+
+  ${mq.pc} {
+    margin-left: 0;
+  }
 
   ${mq.tab} {
     position: fixed;
@@ -172,6 +206,11 @@ const NavList = styled.ul`
   padding: 0;
   list-style: none;
 
+  ${mq.pc} {
+    flex-direction: column;
+    gap: 4px;
+  }
+
   ${mq.tab} {
     flex-direction: column;
     gap: 0;
@@ -186,7 +225,6 @@ const NavLink = styled(StyledLink)`
   display: inline-block;
   padding: 6px 0;
   font-size: ${size.sm};
-  letter-spacing: 0.06em;
   color: ${color.inkMuted};
   transition: color 0.2s ${ease};
 
@@ -202,6 +240,9 @@ const NavLink = styled(StyledLink)`
     bottom: 0;
     height: 1px;
     background: ${color.accent};
+  }
+  ${mq.pc} {
+    font-size: ${size.md};
   }
 
   ${mq.tab} {
