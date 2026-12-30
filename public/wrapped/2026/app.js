@@ -207,6 +207,46 @@
     }
   }
 
+  // 7.5 競プロ(AtCoder)
+  const ac = me.atcoder
+  if (ac) {
+    const CH = { 灰: '#a0a0a0', 茶: '#c07a35', 緑: '#3fb950', 水: '#3fd0d0', 青: '#6f8cff', 黄: '#e0d23f', 橙: '#ff9b3d', 赤: '#ff5a5a' }
+    const chip = (r, c) => `<span style="color:${CH[c]};font-weight:900">${r}</span>`
+    const curve = ac.curve.length ? [ac.start, ...ac.curve] : []
+    let chart = ''
+    if (curve.length >= 2) {
+      const lo = Math.max(0, Math.min(...curve) - 150), hi = Math.max(...curve) + 150
+      const W = 300, H = 130, x = (i) => 10 + (i / (curve.length - 1)) * (W - 20), y = (v) => H - 8 - ((v - lo) / (hi - lo)) * (H - 16)
+      const bands = [[0, 400, '灰'], [400, 800, '茶'], [800, 1200, '緑'], [1200, 1600, '水'], [1600, 2000, '青'], [2000, 2400, '黄'], [2400, 2800, '橙'], [2800, 5000, '赤']]
+        .filter(([a, b]) => b > lo && a < hi)
+        .map(([a, b, c]) => `<rect x="0" width="${W}" y="${y(Math.min(b, hi))}" height="${y(Math.max(a, lo)) - y(Math.min(b, hi))}" fill="${CH[c]}" opacity=".16"/>`).join('')
+      const d = curve.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')
+      chart = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;border-radius:12px;background:rgba(0,0,0,.2)">${bands}
+        <path class="draw" d="${d}" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="${x(curve.length - 1)}" cy="${y(curve[curve.length - 1])}" r="5" fill="${CH[ac.endColor]}" stroke="#fff" stroke-width="2"/></svg>`
+    }
+    const diff = ac.end - ac.start
+    const said = ac.endColor !== ac.startColor && diff > 0 ? `${ac.endColor}色に届きましたね…！ おめでとうございます！` :
+      diff >= 100 ? `レートが ${diff} も上がっています。すごい成長です！` :
+      ac.ac >= 100 ? `${fmt(ac.ac)} 問の AC、毎日の積み重ねの結果ですね。` : '一問一問、ちゃんと向き合っていましたね。'
+    add(T.night, `
+      <div class="kicker in">競プロ・AtCoder(${esc(ac.id)})</div>
+      <div class="h2 in" style="--d:.15">${ac.contests ? `今年は <span style="color:var(--gold)">${ac.contests}</span> 回コンテストに出ました` : `今年は <span style="color:var(--gold)">${fmt(ac.ac)}</span> 問を解きました`}</div>
+      ${ac.rated ? `<p class="p in" style="--d:.25">レート ${chip(ac.start, ac.startColor)} → ${chip(ac.end, ac.endColor)}${diff ? `(${diff > 0 ? '+' : ''}${diff})` : ''}</p>` : ''}
+      ${chart ? `<div class="pop" style="--d:.35">${chart}</div>` : ''}
+      <div class="row in" style="--d:.55">
+        <div class="stat"><b>${fmt(ac.ac)}</b><span>AC した問題</span></div>
+        <div class="stat"><b>${ac.acDays}<small style="font-size:13px"> 日</small></b><span>AC した日</span></div>
+        <div class="stat"><b>${ac.acStreak}<small style="font-size:13px"> 日</small></b><span>最長の連続</span></div>
+      </div>
+      <div class="podium">
+        ${ac.best ? `<div class="item in" style="--d:.7"><span class="rank" style="font-size:22px">🏅</span><span style="flex:1"><b style="display:block;font-size:14px">最高パフォーマンス ${chip(ac.best.perf, ac.best.color)}</b><span class="n">${esc(ac.best.name)}・${ac.best.place}位</span></span></div>` : ''}
+        ${ac.hardest ? `<div class="item in" style="--d:.8"><span class="rank" style="font-size:22px">⛰️</span><span style="flex:1"><b style="display:block;font-size:14px">解いたいちばん難しい問題</b><span class="n">${esc(ac.hardest.problem.toUpperCase().replace('_', ' '))}(difficulty ${chip(ac.hardest.diff, ac.hardest.color)})</span></span></div>` : ''}
+      </div>
+      ${hisyo(diff > 0 ? 'surprise' : 'smile', said)}
+    `)
+  }
+
   // 8. 部室
   const r = me.room
   if (r.days) {

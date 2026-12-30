@@ -195,3 +195,6 @@ body {
   box-shadow: 0 10px 22px rgba(0, 0, 0, .4); transform: rotate(var(--r)); margin: 0 -10px; }
 .slide.on .photos img.pop { animation-name: popR; }
 @keyframes popR { from { opacity: 0; transform: scale(.4) rotate(var(--r)); } to { opacity: 1; transform: rotate(var(--r)); } }
+
+.slide.on .draw { stroke-dasharray: 1200; stroke-dashoffset: 1200; animation: draw 2s ease .6s forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
