@@ -207,18 +207,27 @@
     }
   }
 
-  // 8. 部室と通話
-  if (me.room.days || me.voice.days) {
+  // 8. 部室
+  const r = me.room
+  if (r.days) {
+    const wmax = Math.max(...r.byWeekday, 1)
+    const peakW = argmax(r.byWeekday)
     add(T.gold, `
-      <div class="kicker in">部室と通話</div>
-      <div class="h2 in" style="--d:.15">OSK の「場」に来てくれた日</div>
-      <div class="grid2">
-        ${me.room.days ? `<div class="stat pop" style="--d:.3"><b style="font-size:40px">${me.room.days}<small style="font-size:14px"> 日</small></b><span>🔑 部室の鍵を開けた日</span></div>` : ''}
-        ${me.voice.days ? `<div class="stat pop" style="--d:.45"><b style="font-size:40px">${me.voice.days}<small style="font-size:14px"> 日</small></b><span>🎧 通話に参加した日</span></div>` : ''}
+      <div class="kicker in">部室</div>
+      <div class="h2 in" style="--d:.15">部室の鍵を開けてくれた日</div>
+      <div class="in" style="--d:.25"><span class="big count" data-to="${r.days}" style="font-size:80px">0</span><span class="unit">日</span></div>
+      <div class="row in" style="--d:.45">
+        <div class="stat"><b>${r.hours}<small style="font-size:13px"> 時間</small></b><span>開けていた時間</span></div>
+        <div class="stat"><b>${r.closes}<small style="font-size:13px"> 回</small></b><span>戸じまりした回数</span></div>
+        ${r.longest ? `<div class="stat"><b>${r.longest.h}<small style="font-size:13px"> 時間</small></b><span>いちばん長い日(${esc(r.longest.date)})</span></div>` : ''}
       </div>
-      ${me.voice.streak > 1 ? `<p class="p in" style="--d:.6">通話は最長 ${me.voice.streak} 日つづけて参加していました。</p>` : ''}
-      ${hisyo('serious', me.room.days >= 10 ? '部室の明かりを何度もつけてくれて、ありがとうございます。' : '顔を合わせる時間って、やっぱり特別ですね。')}
-    `)
+      <div class="bars12 in" style="--d:.6;height:110px">
+        ${r.byWeekday.map((v, i) => `<div><em class="${i === peakW ? 'peak' : ''}" style="--i:${i}" data-h="${Math.max(3, (v / wmax) * 100)}"></em><small>${WD[i]}</small></div>`).join('')}
+      </div>
+      <p class="p in" style="--d:.75">よく来ていたのは<b style="color:#fff">${WD[peakW]}曜日</b>。${r.earliest ? `いちばん早く開けたのは <b style="color:#fff">${esc(r.earliest)}</b>` : ''}${r.latest ? `、いちばん遅く閉めたのは <b style="color:#fff">${esc(r.latest)}</b> でした。` : '。'}</p>
+      ${hisyo('serious', r.days >= 10 ? 'みんなの居場所を、何度も開けてくれてありがとうございます。' : '部室の明かりをつけてくれて、ありがとうございます。')}
+    `, { onShow: (el) => { el.querySelectorAll('.count').forEach(countUp); setTimeout(() => el.querySelectorAll('.bars12 em').forEach((e) => (e.style.height = e.dataset.h + '%')), 50) },
+         onHide: (el) => el.querySelectorAll('.bars12 em').forEach((e) => (e.style.height = 0)) })
   }
 
   // 9. 秘書ちゃんとの思い出
@@ -253,6 +262,7 @@
 
   // 11. そのほかの記録
   const extras = []
+  if (me.voice.days) extras.push(['🎧', '通話', `${me.voice.days} 日参加${me.voice.streak > 1 ? `(最長 ${me.voice.streak} 日連続)` : ''}`])
   if (me.bottle.sent || me.bottle.read) extras.push(['🍾', 'ボトルメール', `流した ${me.bottle.sent} 通・拾った ${me.bottle.read} 通${me.bottle.replies ? `・拾われた ${me.bottle.replies} 回` : ''}`])
   if (me.quiz) extras.push(['📝', 'クイズ', `${me.quiz.n} 問に挑戦して ${me.quiz.ok} 問正解${me.quiz.top ? `(得意は${esc(me.quiz.top)})` : ''}`])
   if (me.mathstat) extras.push(['📐', '数理統計の課題', `${me.mathstat} 回提出`])
@@ -279,7 +289,7 @@
         ['💬', fmt(club.messages), 'メッセージ'],
         ['🙋', fmt(club.speakers) + ' 人', '発言した人'],
         ['🔥', club.peakDay.date, `いちばん盛り上がった日(${club.peakDay.n}件)`],
-        ['🔑', club.roomDays + ' 日', '部室が開いた日'],
+        ['🔑', club.roomDays + ' 日', `部室が開いた日(のべ ${club.roomHours} 時間)`],
         ['🎰', fmt(club.gachaPulls) + ' 回', `ガチャ(UR ${club.gachaUr} 回)`],
         ['🍾', fmt(club.bottles) + ' 通', 'ボトルメール'],
       ].map((s, i) => `<div class="stat pop" style="--d:${0.25 + i * 0.1}"><b style="font-size:22px">${s[0]} ${s[1]}</b><span>${s[2]}</span></div>`).join('')}
