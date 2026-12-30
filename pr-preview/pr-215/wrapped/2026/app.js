@@ -75,6 +75,13 @@
     10: '理大祭の準備で忙しかったころですね。', 11: '秋の夜長に、たくさんお話ししてくれました。', 12: '年の瀬まで駆け抜けてくれました。',
   }
   const WD = ['月', '火', '水', '木', '金', '土', '日']
+  // 数字に意味をそえる
+  const pace = (days) => days >= 300 ? 'ほぼ毎日' : days >= 52 ? `週に${Math.round(days / 52)}日くらい` : days >= 12 ? `月に${Math.round(days / 12)}日くらい` : ''
+  const genko = (chars) => chars >= 400 ? `原稿用紙にすると約${fmt(Math.round(chars / 400))}枚分` : chars >= 140 ? 'ちょっとした作文くらい' : ''
+  const movies = (h) => h >= 4 ? `映画にすると約${Math.round(h / 2)}本分` : ''
+  const tilt = () => (Math.random() * 3 - 1.5).toFixed(2) + 'deg'
+  const facts = (list, d0 = 0.5) => `<ul class="facts">${list.filter(Boolean).map((t, i) => `<li class="in" style="--d:${(d0 + i * 0.15).toFixed(2)};rotate:${(Math.random() * 1.2 - 0.6).toFixed(2)}deg">${t}</li>`).join('')}</ul>`
+  const hand = (t) => (t ? `<span class="hand">${t}</span>` : '')
   const argmax = (a) => a.reduce((bi, v, i) => (v > a[bi] ? i : bi), 0)
 
   // ---- スライド ----
@@ -97,10 +104,10 @@
     <div class="spacer"></div>
     ${me.avatar ? `<img class="avatar pop" style="--d:.2" src="${esc(me.avatar)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
     <div class="kicker in" style="--d:.4">OSK 2026 振り返り</div>
-    <div class="h1 in" style="--d:.55">${esc(name)}さんの<br>2026年</div>
+    <div class="h1 in" style="--d:.55">${esc(name)}様の<br>2026年</div>
     <p class="p in" style="--d:.7">今年もたくさん、ありがとうございました。<br>秘書ちゃんが見ていたあなたの一年を、いっしょに振り返りましょう。</p>
     <p class="note-foot in" style="--d:.9">右側をタップで次へ、左側で戻ります。長押しで一時停止。</p>
-  `)
+  `, { dur: 9 })
 
   // 2. 発言の数
   if (m.total > 0) {
@@ -108,19 +115,16 @@
     const rank = pct <= 5 ? '部でもトップクラスのおしゃべりさんです！' : pct <= 20 ? 'かなりよく話してくれた一人です。' : pct <= 50 ? '部の会話にしっかり参加してくれました。' : 'ひとことひとことを大事にしてくれました。'
     add(T.night, `
       <div class="kicker in">今年の発言</div>
-      <div class="h2 in" style="--d:.15">${esc(name)}さんが今年 Discord に書いたメッセージは</div>
+      <div class="h2 in" style="--d:.15">${esc(name)}様が今年 Discord に書いたメッセージは</div>
       <div class="in" style="--d:.3"><span class="big count" data-to="${m.total}">0</span><span class="unit">件</span></div>
-      <div class="row in" style="--d:.6">
-        <div class="stat"><b>${fmt(m.days)}<small style="font-size:13px"> 日</small></b><span>発言した日</span></div>
-        <div class="stat"><b>${fmt(m.streak)}<small style="font-size:13px"> 日</small></b><span>最長の連続</span></div>
-        ${pct && pct <= 50 ? `<div class="stat"><b>上位${pct}%</b><span>部の中で</span></div>` : ''}
-      </div>
-      <div class="row in" style="--d:.75">
-        <div class="stat"><b>${fmt(m.chars)}</b><span>書いた文字数</span></div>
-        <div class="stat"><b>${fmt(m.attachments)}</b><span>貼った画像・ファイル</span></div>
-      </div>
+      ${facts([
+        `書きこんだ日は <b>${fmt(m.days)}日</b>。${pace(m.days) ? `${hand(pace(m.days))}来てくれていました。` : ''}`,
+        m.chars ? `書いた文字はぜんぶで <b>${fmt(m.chars)}字</b>。${genko(m.chars) ? `${hand(genko(m.chars))}です。` : ''}` : '',
+        m.streak >= 3 ? `いちばん長いときは <b>${m.streak}日連続</b>で書きこんでいました。` : '',
+        m.attachments ? `貼ってくれた画像やファイルは <b>${fmt(m.attachments)}個</b>。` : '',
+      ], 0.55)}
       ${hisyo('surprise', rank)}
-    `, { onShow: (el) => el.querySelectorAll('.count').forEach(countUp) })
+    `, { dur: 9, onShow: (el) => el.querySelectorAll('.count').forEach(countUp) })
 
     // 3. 月ごと
     const peakM = argmax(m.byMonth)
@@ -133,7 +137,7 @@
       </div>
       <p class="p in" style="--d:.5">${peakM + 1}月は ${fmt(m.byMonth[peakM])} 件。${MONTH_NOTE[peakM + 1]}</p>
       ${hisyo('inspiration', `部全体でも、いちばんにぎやかだったのは ${argmax(club.byMonth) + 1}月でした。`)}
-    `, { onShow: (el) => setTimeout(() => el.querySelectorAll('.bars12 em').forEach((e) => (e.style.height = e.dataset.h + '%')), 50),
+    `, { dur: 6, onShow: (el) => setTimeout(() => el.querySelectorAll('.bars12 em').forEach((e) => (e.style.height = e.dataset.h + '%')), 50),
          onHide: (el) => el.querySelectorAll('.bars12 em').forEach((e) => (e.style.height = 0)) })
 
     // 4. 時間帯
@@ -163,7 +167,7 @@
       </svg>
       <p class="p in center" style="--d:.5">いちばん多かったのは <b style="color:#fff">${peakH}時台</b>、曜日なら <b style="color:#fff">${WD[peakW]}曜日</b> でした。</p>
       ${hisyo(nightRatio > 0.15 ? 'serious' : 'smug', comment)}
-    `)
+    `, { dur: 6 })
 
     // 5. よくいた場所
     if (m.topChannels.length && m.total >= 10) {
@@ -173,25 +177,22 @@
         <div class="podium">
           ${m.topChannels.map((c, i) => `<div class="item in" style="--d:${0.3 + i * 0.15}"><span class="rank">${i + 1}</span><span class="name">#${esc(c.name)}</span><span class="n">${fmt(c.n)}件</span></div>`).join('')}
         </div>
-        ${hisyo('smile', `#${esc(m.topChannels[0].name)} に来ると、${esc(name)}さんに会える気がしていました。`)}
-      `)
+        ${hisyo('smile', `#${esc(m.topChannels[0].name)} に来ると、${esc(name)}様に会える気がしていました。`)}
+      `, { dur: 6 })
     }
 
-    // 6. いちばん反応をもらった発言・はじめての発言
-    if (m.best || m.first) {
+    // 6. いちばん反応をもらった発言
+    if (m.best) {
       add(T.dawn, `
-        ${m.best ? `
         <div class="kicker in">いちばん反応をもらった発言</div>
-        <div class="quote pop" style="--d:.2">${esc(m.best.text)}
+        <div class="spacer"></div>
+        <div class="quote taped pop" style="--d:.25;rotate:${tilt()}">${esc(m.best.text)}
           <div class="meta"><span>#${esc(m.best.channel)}・${esc(m.best.date)}</span><span class="react">❤ ${m.best.n} リアクション</span></div>
-        </div>` : ''}
-        ${m.first ? `
-        <div class="kicker in" style="--d:.5;margin-top:8px">今年さいしょの発言</div>
-        <div class="quote in" style="--d:.6;font-size:14px;background:rgba(255,255,255,.88)">${esc(m.first.text)}
-          <div class="meta"><span>#${esc(m.first.channel)}</span><span>${esc(m.first.date)}</span></div>
-        </div>` : ''}
-        ${hisyo('shy', m.best ? `ぜんぶで <b>${fmt(m.reactions)}</b> 個のリアクションをもらっていました。みんな、ちゃんと見ています。` : 'ここから一年が始まったんですね。')}
-      `)
+        </div>
+        <p class="p in center" style="--d:.8">${hand(`今年もらったリアクションは、ぜんぶで ${fmt(m.reactions)} 個`)}</p>
+        <div class="spacer"></div>
+        ${hisyo('shy', 'みんな、ちゃんと見ています。わたしも、この発言が好きです。')}
+      `, { dur: 12 })
     }
 
     // 7. 仲間と絵文字
@@ -199,11 +200,11 @@
       add(T.mint, `
         <div class="kicker in">いっしょに話した仲間</div>
         ${m.partners.length ? `<div class="h2 in" style="--d:.15">よくやりとりしていたのは</div>
-        <div class="chips">${m.partners.map((p, i) => `<span class="chip pop" style="--d:${0.3 + i * 0.12}">${esc(p.name)}さん<small>${p.n}回</small></span>`).join('')}</div>` : ''}
+        <div class="chips">${m.partners.map((p, i) => `<span class="chip pop" style="--d:${0.3 + i * 0.12}">${esc(p.name)}様<small>${p.n}回</small></span>`).join('')}</div>` : ''}
         ${m.emoji.length ? `<div class="kicker in" style="--d:.7;margin-top:10px">よく使った絵文字</div>
         <div class="chips">${m.emoji.map((e, i) => `<span class="chip pop" style="--d:${0.8 + i * 0.08};font-size:20px">${e.startsWith('custom:') ? `<img src="https://cdn.discordapp.com/emojis/${esc(e.slice(7))}.webp?size=64" alt="" style="width:24px;height:24px;vertical-align:middle" referrerpolicy="no-referrer">` : esc(e)}</span>`).join('')}</div>` : ''}
         ${hisyo('smile', '返信やメンションでつながった人たちです。来年もいっしょに楽しみましょう！')}
-      `)
+      `, { dur: 6 })
     }
   }
 
@@ -234,17 +235,16 @@
       <div class="h2 in" style="--d:.15">${ac.contests ? `今年は <span style="color:var(--gold)">${ac.contests}</span> 回コンテストに出ました` : `今年は <span style="color:var(--gold)">${fmt(ac.ac)}</span> 問を解きました`}</div>
       ${ac.rated ? `<p class="p in" style="--d:.25">レート ${chip(ac.start, ac.startColor)} → ${chip(ac.end, ac.endColor)}${diff ? `(${diff > 0 ? '+' : ''}${diff})` : ''}</p>` : ''}
       ${chart ? `<div class="pop" style="--d:.35">${chart}</div>` : ''}
-      <div class="row in" style="--d:.55">
-        <div class="stat"><b>${fmt(ac.ac)}</b><span>AC した問題</span></div>
-        <div class="stat"><b>${ac.acDays}<small style="font-size:13px"> 日</small></b><span>AC した日</span></div>
-        <div class="stat"><b>${ac.acStreak}<small style="font-size:13px"> 日</small></b><span>最長の連続</span></div>
-      </div>
+      ${facts([
+        ac.ac ? `AC した問題は <b>${fmt(ac.ac)}問</b>。${ac.ac >= 52 ? hand(`週に約${Math.round(ac.ac / 52)}問のペース`) + 'です。' : ''}` : '',
+        ac.acDays ? `AC した日は <b>${ac.acDays}日</b>${ac.acStreak >= 3 ? `、いちばん長いときは <b>${ac.acStreak}日連続</b>` : ''}でした。` : '',
+      ], 0.5)}
       <div class="podium">
         ${ac.best ? `<div class="item in" style="--d:.7"><span class="rank" style="font-size:22px">🏅</span><span style="flex:1"><b style="display:block;font-size:14px">最高パフォーマンス ${chip(ac.best.perf, ac.best.color)}</b><span class="n">${esc(ac.best.name)}・${ac.best.place}位</span></span></div>` : ''}
         ${ac.hardest ? `<div class="item in" style="--d:.8"><span class="rank" style="font-size:22px">⛰️</span><span style="flex:1"><b style="display:block;font-size:14px">解いたいちばん難しい問題</b><span class="n">${esc(ac.hardest.problem.toUpperCase().replace('_', ' '))}(difficulty ${chip(ac.hardest.diff, ac.hardest.color)})</span></span></div>` : ''}
       </div>
       ${hisyo(diff > 0 ? 'surprise' : 'smile', said)}
-    `)
+    `, { dur: 9 })
   }
 
   // 8. 部室
@@ -256,17 +256,17 @@
       <div class="kicker in">部室</div>
       <div class="h2 in" style="--d:.15">部室の鍵を開けてくれた日</div>
       <div class="in" style="--d:.25"><span class="big count" data-to="${r.days}" style="font-size:80px">0</span><span class="unit">日</span></div>
-      <div class="row in" style="--d:.45">
-        <div class="stat"><b>${r.hours}<small style="font-size:13px"> 時間</small></b><span>開けていた時間</span></div>
-        <div class="stat"><b>${r.closes}<small style="font-size:13px"> 回</small></b><span>戸じまりした回数</span></div>
-        ${r.longest ? `<div class="stat"><b>${r.longest.h}<small style="font-size:13px"> 時間</small></b><span>いちばん長い日(${esc(r.longest.date)})</span></div>` : ''}
-      </div>
+      ${facts([
+        `開けていた時間は <b>${r.hours}時間</b>。${movies(r.hours) ? hand(movies(r.hours)) + 'です。' : ''}`,
+        r.closes ? `最後に戸じまりしてくれたのは <b>${r.closes}回</b>。` : '',
+        r.longest ? `いちばん長くいた日は ${esc(r.longest.date)} の <b>${r.longest.h}時間</b>でした。` : '',
+      ], 0.4)}
       <div class="bars12 in" style="--d:.6;height:110px">
         ${r.byWeekday.map((v, i) => `<div><em class="${i === peakW ? 'peak' : ''}" style="--i:${i}" data-h="${Math.max(3, (v / wmax) * 100)}"></em><small>${WD[i]}</small></div>`).join('')}
       </div>
       <p class="p in" style="--d:.75">よく来ていたのは<b style="color:#fff">${WD[peakW]}曜日</b>。${r.earliest ? `いちばん早く開けたのは <b style="color:#fff">${esc(r.earliest)}</b>` : ''}${r.latest ? `、いちばん遅く閉めたのは <b style="color:#fff">${esc(r.latest)}</b> でした。` : '。'}</p>
       ${hisyo('serious', r.days >= 10 ? 'みんなの居場所を、何度も開けてくれてありがとうございます。' : '部室の明かりをつけてくれて、ありがとうございます。')}
-    `, { onShow: (el) => { el.querySelectorAll('.count').forEach(countUp); setTimeout(() => el.querySelectorAll('.bars12 em').forEach((e) => (e.style.height = e.dataset.h + '%')), 50) },
+    `, { dur: 9, onShow: (el) => { el.querySelectorAll('.count').forEach(countUp); setTimeout(() => el.querySelectorAll('.bars12 em').forEach((e) => (e.style.height = e.dataset.h + '%')), 50) },
          onHide: (el) => el.querySelectorAll('.bars12 em').forEach((e) => (e.style.height = 0)) })
   }
 
@@ -280,7 +280,7 @@
       ${a.length ? `<div class="kicker in" style="--d:.45">今年とった実績 ${me.achievements.length} 個</div>
       <div class="badges">${a.map((x, i) => `<div class="badge pop" style="--d:${0.5 + i * 0.06}"><div class="e">${esc(x.emoji)}</div><div class="t">${esc(x.title)}</div><div class="dt">${esc(x.date)}</div></div>`).join('')}</div>` : ''}
       ${hisyo('shy', me.hisyochan.replies >= 50 ? 'こんなにたくさん話しかけてくれて…すごくうれしかったです。' : '話しかけてくれて、ありがとうございました！')}
-    `, { onShow: (el) => el.querySelectorAll('.count').forEach(countUp) })
+    `, { dur: 9, onShow: (el) => el.querySelectorAll('.count').forEach(countUp) })
   }
 
   // 10. ガチャ
@@ -297,7 +297,7 @@
       <p class="p in center" style="--d:.9">はじめての UR は ${esc(cards[0].date)} の「${esc(cards[0].name.replace('秘書ちゃん ', ''))}」でした。</p>` : `
       <div class="row in" style="--d:.3"><div class="stat"><b>${me.gacha.ssr}</b><span>SSR</span></div><div class="stat"><b>${fmt(me.oskc.spent)}</b><span>使った OSKC</span></div></div>`}
       ${hisyo(n ? 'surprise' : 'smug', n ? 'わたしのいろんな姿、大事にしてくださいね。' : '来年こそ UR が来ますように…！')}
-    `)
+    `, { dur: 9 })
   }
 
   // 11. そのほかの記録
@@ -316,7 +316,7 @@
         ${extras.map((x, i) => `<div class="item in" style="--d:${0.3 + i * 0.12}"><span class="rank" style="font-size:24px">${x[0]}</span><span style="flex:1"><b style="display:block;font-size:15px">${x[1]}</b><span class="n">${x[2]}</span></span></div>`).join('')}
       </div>
       ${hisyo('inspiration', 'こつこつ積み重ねたもの、ぜんぶ覚えています。')}
-    `)
+    `, { dur: 9 })
   }
 
   // 12. 部全体
@@ -335,11 +335,33 @@
       ].map((s, i) => `<div class="stat pop" style="--d:${0.25 + i * 0.1}"><b style="font-size:22px">${s[0]} ${s[1]}</b><span>${s[2]}</span></div>`).join('')}
     </div>
     ${hisyo('smug', `いちばんにぎやかなチャンネルは #${esc(club.topChannel)} でした。みんなでつくった一年です。`)}
-  `)
+  `, { dur: 9 })
+
+  // 12.5 さいしょとさいごの発言
+  if (m.first || m.last) {
+    const q = (x, label, d) => `
+      <div class="kicker in" style="--d:${d}">${label}</div>
+      <div class="quote taped in" style="--d:${d + 0.1};rotate:${tilt()};font-size:15px">${esc(x.text)}
+        <div class="meta"><span>#${esc(x.channel)}</span><span>${esc(x.date)}</span></div>
+      </div>`
+    add(T.dawn, `
+      ${m.first ? q(m.first, '今年さいしょの発言', 0.1) : ''}
+      ${m.first && m.last ? `<div class="between in center" style="--d:.6">${hand('…そして、一年たって')}</div>` : ''}
+      ${m.last ? q(m.last, '今年さいごの発言', 0.8) : ''}
+      ${hisyo('smile', m.first && m.last ? 'ここから始まって、ここまで来ました。ぜんぶ、あなたの一年です。' : 'ここから、あなたの一年が始まりました。')}
+    `, { dur: 12 })
+  }
+
+  // 12.9 ため
+  add('linear-gradient(180deg,#05060f,#0b0d22)', `
+    <div class="spacer"></div>
+    <div class="h2 center hush">2026年の<br>あなたは…</div>
+    <div class="spacer"></div>
+  `, { dur: 3 })
 
   // 13. タイプ
   add(T.gold, `
-    <div class="kicker in center">2026年のあなたは…</div>
+    <div class="kicker in center">あなたのタイプ</div>
     <div class="spacer"></div>
     <div class="type-emoji pop" style="--d:.5">${esc(me.type.emoji)}</div>
     <div class="type-name pop" style="--d:.8">${esc(me.type.name)}</div>
@@ -347,6 +369,16 @@
     <div class="btns in" style="--d:1.4"><button class="btn" id="save">画像で保存する</button></div>
     <div class="spacer"></div>
   `, { onShow: () => confetti(), dur: 12 })
+
+  // 13.5 秘書ちゃんからの手紙
+  if (me.letter) {
+    const paras = me.letter.trim().split(/\n\s*\n/).map((t) => `<p${/^[―—-]/.test(t) ? ' class="sign"' : ''}>${esc(t).replace(/\n/g, '<br>')}</p>`).join('')
+    add(T.night, `
+      <div class="kicker in">秘書ちゃんからの手紙</div>
+      <div class="letter in" style="--d:.3">${paras}</div>
+      <div class="btns in" style="--d:1"><button class="btn ghost" id="toEnd">つぎへ</button></div>
+    `, { dur: 0 })
+  }
 
   // 14. おわり
   add(T.dawn, `
@@ -356,7 +388,7 @@
     <div class="h1 in center">2027年も<br>よろしくお願いします！</div>
     <p class="p in center" style="--d:.3">よいお年を。来年も、OSK でたくさん会えますように。</p>
     <div class="btns in" style="--d:.6"><button class="btn ghost" id="again">もう一度見る</button></div>
-    ${hisyo('smile', `${esc(name)}さん、今年も一年おつかれさまでした！`)}
+    ${hisyo('smile', `${esc(name)}様、今年も一年おつかれさまでした！`)}
     <p class="note-foot in" style="--d:1.2">※ ガチャ・ボトルメール・通話などは、秘書ちゃんが記録を始めてからの数字です。このページはあなた専用です。リンクはほかの人に渡さないでください。<br>BGM 音源: Upright Piano KW (FreePats, CC0) / MuseScore_General.sf2 (MIT, © Frank Wen, Michael Cowgill, S. Christian Collins) — <a href="CREDITS.txt" target="_blank" style="color:inherit;position:relative;z-index:15">詳細</a></p>
   `, { dur: 0 })
 
@@ -420,11 +452,12 @@
   document.addEventListener('click', (e) => {
     if (e.target.id === 'again') show(0)
     if (e.target.id === 'save') saveImage()
+    if (e.target.id === 'toEnd') next()
   })
   const mute = $('#mute')
   mute.addEventListener('click', (e) => { e.stopPropagation(); mute.classList.toggle('off', !Music.toggle()) })
 
-  gateTitle.innerHTML = `${esc(name)}さんの<br>一年の準備ができました`
+  gateTitle.innerHTML = `${esc(name)}様の<br>一年の準備ができました`
   const startBtn = $('#start')
   startBtn.classList.remove('hidden')
   startBtn.addEventListener('click', () => {
@@ -474,7 +507,7 @@
     const F = (w, s) => `${w} ${s}px 'Zen Maru Gothic', sans-serif`
     c.textAlign = 'center'
     c.fillStyle = '#5ee6f0'; c.font = F(700, 38); c.fillText('OSK 2026 振り返り', W / 2, 120)
-    c.fillStyle = '#fff'; c.font = F(900, 64); c.fillText(`${name}さんの2026年`, W / 2, 210)
+    c.fillStyle = '#fff'; c.font = F(900, 64); c.fillText(`${name}様の2026年`, W / 2, 210)
     c.font = '200px sans-serif'; c.fillText(me.type.emoji, W / 2, 470)
     c.font = F(900, 92); c.fillStyle = '#ffd36e'; c.fillText(me.type.name, W / 2, 610)
     const stats = [

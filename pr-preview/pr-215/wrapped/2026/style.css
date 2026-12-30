@@ -198,3 +198,60 @@ body {
 
 .slide.on .draw { stroke-dasharray: 1200; stroke-dashoffset: 1200; animation: draw 2s ease .6s forwards; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* ボタンと手紙はタップ領域より上に置く */
+.slide > .btns, .slide > .letter { z-index: 15 !important; }
+.btns { pointer-events: none; }
+.btns .btn { pointer-events: auto; }
+
+/* 手書きの書きこみ */
+.hand { font-family: 'Klee One', 'Zen Maru Gothic', cursive; font-weight: 600; color: var(--gold); }
+.quote .hand, .letter .hand { color: #c0587e; }
+
+/* 数字を文章で */
+.facts { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+.facts li {
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px;
+  font-size: 15px; line-height: 1.7; color: var(--sub);
+}
+.facts li b { color: #fff; font-size: 17px; font-weight: 900; }
+
+/* マスキングテープ */
+.taped { margin-top: 10px; }
+.taped::before {
+  content: ''; position: absolute; top: -11px; left: 50%; width: 96px; height: 22px; translate: -50% 0; rotate: -4deg;
+  background: repeating-linear-gradient(90deg, rgba(255, 214, 120, .82) 0 8px, rgba(255, 228, 160, .82) 8px 16px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .15);
+}
+.photos img:nth-child(odd) { outline: 0; }
+.podium .item:nth-child(odd) { rotate: -.5deg; }
+.podium .item:nth-child(even) { rotate: .5deg; }
+.between { font-size: 15px; margin: -2px 0; }
+
+/* 秘書ちゃんがときどき動く */
+.slide.on .hisyo img { animation: bob 6s ease-in-out 1.6s infinite; }
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-4px); }
+  60% { transform: translateY(0); }
+  78% { transform: translateY(-14px) rotate(-3deg); }
+  84% { transform: translateY(0) scaleY(.96); }
+  88% { transform: translateY(0); }
+}
+
+/* ため */
+.hush { font-size: 30px; opacity: 0; }
+.slide.on .hush { animation: hush 2.6s ease .3s forwards; }
+@keyframes hush { 0% { opacity: 0; letter-spacing: .3em; filter: blur(6px); } 100% { opacity: 1; letter-spacing: .06em; filter: none; } }
+
+/* 手紙 */
+.letter {
+  flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; user-select: text;
+  background: #fffaf0 repeating-linear-gradient(180deg, transparent 0 31px, rgba(120, 150, 200, .22) 31px 32px);
+  background-position: 0 14px;
+  color: #2a2640; border-radius: 6px; padding: 22px 20px 26px; rotate: -.8deg;
+  font-family: 'Klee One', 'Zen Maru Gothic', serif; font-weight: 600; font-size: 16px; line-height: 32px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .45);
+}
+.letter p + p { margin-top: 32px; }
+.letter p.sign { text-align: right; }
