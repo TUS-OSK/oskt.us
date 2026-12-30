@@ -5,7 +5,7 @@ const Music = (() => {
   const LOOP_END = (32 * 4 * 60) / 78 // 32小節ぶんの秒数
   let ctx, gain, muted = false, started = false
   // 「はじめる」を押す前から読みこんでおく
-  const data = fetch('bgm.mp3').then((r) => r.arrayBuffer()).catch(() => null)
+  const data = fetch('bgm-85be2068.mp3').then((r) => r.arrayBuffer()).catch(() => null)
 
   return {
     async start() {
