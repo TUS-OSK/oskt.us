@@ -357,7 +357,7 @@
     <p class="p in center" style="--d:.3">よいお年を。来年も、OSK でたくさん会えますように。</p>
     <div class="btns in" style="--d:.6"><button class="btn ghost" id="again">もう一度見る</button></div>
     ${hisyo('smile', `${esc(name)}さん、今年も一年おつかれさまでした！`)}
-    <p class="note-foot in" style="--d:1.2">※ ガチャ・ボトルメール・通話などは、秘書ちゃんが記録を始めてからの数字です。このページはあなた専用です。リンクはほかの人に渡さないでください。</p>
+    <p class="note-foot in" style="--d:1.2">※ ガチャ・ボトルメール・通話などは、秘書ちゃんが記録を始めてからの数字です。このページはあなた専用です。リンクはほかの人に渡さないでください。<br>BGM 音源: Upright Piano KW (FreePats, CC0) / MuseScore_General.sf2 (MIT, © Frank Wen, Michael Cowgill, S. Christian Collins) — <a href="CREDITS.txt" target="_blank" style="color:inherit;position:relative;z-index:15">詳細</a></p>
   `, { dur: 0 })
 
   // ---- 組み立てと進行 ----

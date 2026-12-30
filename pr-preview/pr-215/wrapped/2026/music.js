@@ -1,11 +1,11 @@
 // 振り返りページの BGM(bgm.mp3)を、切れ目なくループさせて鳴らす。
-// 曲は OSK-hisyochan の scripts/wrapped2026/bgm.py で一から合成したオリジナル(78BPM・32小節)。
+// 曲はサンプル音源(FreePats Upright Piano KW・MuseScore_General.sf2)で作ったオリジナル(80BPM・32小節)。
 // <audio loop> だと mp3 の前後の無音でループの継ぎ目が切れるので、Web Audio でループ位置を指定する。
 const Music = (() => {
-  const LOOP_END = (32 * 4 * 60) / 78 // 32小節ぶんの秒数
+  const LOOP_END = 96 // 80BPM・32小節
   let ctx, gain, muted = false, started = false
   // 「はじめる」を押す前から読みこんでおく
-  const data = fetch('bgm-176fdbc6.mp3').then((r) => r.arrayBuffer()).catch(() => null)
+  const data = fetch('bgm-00ed8e2e.mp3').then((r) => r.arrayBuffer()).catch(() => null)
 
   return {
     async start() {
