@@ -1,6 +1,8 @@
 User-agent: *
 # PRプレビュー(本番と同じ内容の下書き)は検索結果に載せない
 Disallow: /pr-preview/
+# 部員ひとりずつに送る振り返りページ
+Disallow: /wrapped/
 
 # AI の学習・回答用のクローラーには、連絡先のページを読ませない(ほかのページはそのまま)
 User-agent: GPTBot
@@ -26,5 +28,6 @@ User-agent: Timpibot
 User-agent: ImagesiftBot
 Disallow: /contact
 Disallow: /pr-preview/
+Disallow: /wrapped/
 
 Sitemap: https://oskt.us/sitemap.xml
